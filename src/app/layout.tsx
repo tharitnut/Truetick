@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { QueryProvider } from '@/components/ui/query-provider';
 import { en } from '@/lib/i18n/en';
 import { isMockProvidersEnabled } from '@/server/lib/env';
 import './globals.css';
@@ -39,12 +41,23 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
         <header className="border-b border-slate-800 bg-slate-900/70">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-            <span className="text-lg font-bold tracking-tight text-white">{en.appName}</span>
-            <span className="text-xs text-slate-400">US Equities</span>
+            <Link href="/" className="text-lg font-bold tracking-tight text-white">
+              {en.appName}
+            </Link>
+            <nav className="flex items-center gap-4 text-sm text-slate-300">
+              <Link href="/watchlist" className="hover:text-white">
+                {en.nav.watchlist}
+              </Link>
+              <Link href="/dashboard" className="hover:text-white">
+                {en.nav.dashboard}
+              </Link>
+            </nav>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">{children}</main>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
+          <QueryProvider>{children}</QueryProvider>
+        </main>
 
         <footer className="border-t border-slate-800 bg-slate-900/50">
           <div className="mx-auto flex max-w-5xl flex-col gap-1 px-6 py-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">

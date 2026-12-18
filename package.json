@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run test",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
@@ -16,6 +17,8 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "@tanstack/react-query": "^5.108.8",
+    "better-auth": "^1.7.30",
     "decimal.js": "^10.6.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.1",
@@ -24,6 +27,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
