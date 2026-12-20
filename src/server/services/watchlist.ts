@@ -1,9 +1,8 @@
 import { and, count, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb, schema } from '@/server/db/client';
-import { isMockProvidersEnabled } from '@/server/lib/env';
 import { getProviders } from '@/server/providers/registry';
-import type { NormalizedQuote } from '@/server/providers/types';
+import { getQuoteForSymbol, type QuoteResult } from './quotes';
 
 export const MAX_WATCHLIST_SYMBOLS = 50;
 export const MAX_NOTE_LENGTH = 500;
@@ -51,7 +50,7 @@ export interface WatchlistEntry {
   currency: 'USD';
   note: string | null;
   addedAt: string;
-  quote: NormalizedQuote | null;
+  quote: QuoteResult | null;
 }
 
 export async function listWatchlist(userId: string): Promise<WatchlistEntry[]> {
@@ -66,46 +65,23 @@ export async function listWatchlist(userId: string): Promise<WatchlistEntry[]> {
       currency: schema.symbols.currency,
       note: schema.watchlistItems.note,
       addedAt: schema.watchlistItems.addedAt,
-      quotePrice: schema.quotes.price,
-      quoteChange: schema.quotes.change,
-      quoteChangePct: schema.quotes.changePct,
-      quoteCurrency: schema.quotes.currency,
-      quoteAsOf: schema.quotes.asOf,
-      quoteDelayMinutes: schema.quotes.delayMinutes,
-      quoteSession: schema.quotes.session,
-      quoteSource: schema.quotes.source,
     })
     .from(schema.watchlistItems)
     .innerJoin(schema.symbols, eq(schema.watchlistItems.symbolId, schema.symbols.id))
-    .leftJoin(schema.quotes, eq(schema.symbols.id, schema.quotes.symbolId))
     .where(eq(schema.watchlistItems.userId, userId))
     .orderBy(desc(schema.watchlistItems.addedAt));
 
-  const useMock = isMockProvidersEnabled();
-  const mockQuotes = useMock ? getProviders('US').quotes : null;
-
   return Promise.all(
     rows.map(async (row) => {
-      let quote: NormalizedQuote | null = null;
-      if (row.quotePrice !== null && row.quoteAsOf !== null && row.quoteSession !== null) {
-        quote = {
+      let quote: QuoteResult | null = null;
+      try {
+        quote = await getQuoteForSymbol({
+          id: row.symbolId,
           market: row.market,
           ticker: row.ticker,
-          price: row.quotePrice,
-          change: row.quoteChange ?? '0',
-          changePct: row.quoteChangePct ?? '0',
-          currency: row.quoteCurrency ?? row.currency,
-          asOf: row.quoteAsOf.toISOString(),
-          delayMinutes: row.quoteDelayMinutes,
-          session: row.quoteSession,
-          source: row.quoteSource ?? 'database',
-        };
-      } else if (mockQuotes) {
-        try {
-          quote = await mockQuotes.getQuote(row.ticker, row.market);
-        } catch {
-          quote = null;
-        }
+        });
+      } catch {
+        quote = null;
       }
 
       return {

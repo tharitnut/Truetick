@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "symbol": "AAPL",
+    "interval": "1day",
+    "currency": "USD",
+    "exchange_timezone": "America/New_York",
+    "exchange": "NASDAQ",
+    "type": "Common Stock"
+  },
+  "values": [
+    {
+      "datetime": "2026-12-18",
+      "open": "245.10000",
+      "high": "249.50000",
+      "low": "244.20000",
+      "close": "248.13000",
+      "volume": "42150300"
+    },
+    {
+      "datetime": "2026-12-17",
+      "open": "242.00000",
+      "high": "245.30000",
+      "low": "241.50000",
+      "close": "244.72000",
+      "volume": "38912000"
+    }
+  ],
+  "status": "ok"
+}

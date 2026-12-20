@@ -1,9 +1,10 @@
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { StockDetailClient } from '@/components/stocks/stock-detail-client';
 import { getServerSession } from '@/server/auth/session';
+import { getStockDetail } from '@/server/services/stocks';
 
-async function StockContent({
+async function StockDetailLoader({
   params,
 }: {
   params: Promise<{ market: string; ticker: string }>;
@@ -14,33 +15,22 @@ async function StockContent({
   }
 
   const { market, ticker } = await params;
-  if (market.toUpperCase() !== 'US') {
+  const initialData = await getStockDetail(session.user.id, market, ticker, '3M');
+  if (!initialData) {
     notFound();
   }
 
-  return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-bold text-white">
-        {decodeURIComponent(ticker).toUpperCase()} ({market.toUpperCase()})
-      </h1>
-      <p className="text-sm text-slate-300">
-        Full quote, chart, news, and analysis tabs will be added in Phases 3–5.
-      </p>
-      <Link href="/watchlist" className="text-sm text-emerald-400 hover:underline">
-        ← Back to Watchlist
-      </Link>
-    </section>
-  );
+  return <StockDetailClient initialData={initialData} />;
 }
 
-export default function StockPlaceholderPage({
+export default function StockPage({
   params,
 }: {
   params: Promise<{ market: string; ticker: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-400">Loading stock...</p>}>
-      <StockContent params={params} />
+    <Suspense fallback={<p className="text-sm text-slate-400">Loading stock details...</p>}>
+      <StockDetailLoader params={params} />
     </Suspense>
   );
 }
