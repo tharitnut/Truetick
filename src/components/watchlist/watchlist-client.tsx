@@ -31,14 +31,16 @@ function renderChangeBadge(change: string, changePct: string) {
   const isZero = change === '0' || change === '0.00';
   const arrow = isZero ? '•' : isNegative ? '▼' : '▲';
   const sign = isNegative || isZero ? '' : '+';
-  const colorClass = isZero
-    ? 'text-slate-300'
+  const badgeClass = isZero
+    ? 'border-white/[0.08] bg-white/[0.03] text-slate-300'
     : isNegative
-      ? 'text-rose-400'
-      : 'text-emerald-400';
+      ? 'border-rose-500/25 bg-rose-500/10 text-rose-300'
+      : 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300';
 
   return (
-    <span className={`font-mono text-xs font-medium ${colorClass}`}>
+    <span
+      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs font-medium tabular-nums ${badgeClass}`}
+    >
       {arrow} {sign}
       {change} ({sign}
       {changePct}%)
@@ -191,44 +193,69 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold text-white">{en.watchlist.title}</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">
+            {en.watchlist.title}
+          </h1>
+          <p className="mt-1 text-sm text-slate-400">
+            US equities with cached quotes and source provenance
+          </p>
+        </div>
+        <span className="font-mono text-xs text-slate-500 tabular-nums">
+          {items.length} / 50 symbols
+        </span>
+      </div>
 
+      <div className="space-y-2">
         <div className="relative">
           <label htmlFor="symbol-search" className="sr-only">
             {en.watchlist.searchLabel}
           </label>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
           <input
             id="symbol-search"
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder={en.watchlist.searchPlaceholder}
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+            placeholder="Search by ticker or company"
+            className="w-full rounded-xl border border-white/[0.08] bg-[#101319] py-2.5 pl-10 pr-4 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-white/25 focus:outline-none"
           />
         </div>
 
         {debouncedQuery.length >= 1 && (
-          <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3">
+          <div className="rounded-xl border border-white/[0.08] bg-[#101319] p-1.5">
             {searchQuery.isLoading ? (
-              <p className="text-xs text-slate-400">{en.watchlist.searching}</p>
+              <p className="px-3 py-2 text-xs text-slate-400">{en.watchlist.searching}</p>
             ) : searchQuery.isError ? (
-              <p className="text-xs text-rose-400">Could not search symbols.</p>
+              <p className="px-3 py-2 text-xs text-rose-400">Could not search symbols</p>
             ) : (searchQuery.data?.length ?? 0) === 0 ? (
-              <p className="text-xs text-slate-400">{en.watchlist.noResults}</p>
+              <p className="px-3 py-2 text-xs text-slate-400">{en.watchlist.noResults}</p>
             ) : (
-              <ul className="divide-y divide-slate-800">
+              <ul className="divide-y divide-white/[0.06]">
                 {searchQuery.data?.map((result) => {
                   const isFollowed = followedTickers.has(result.ticker);
                   return (
                     <li
                       key={`${result.market}-${result.ticker}`}
-                      className="flex items-center justify-between py-2"
+                      className="flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-white/[0.04]"
                     >
-                      <div>
-                        <span className="font-semibold text-white">{result.ticker}</span>
-                        <span className="ml-2 text-xs text-slate-400">{result.name}</span>
-                        <span className="ml-2 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-sm font-medium text-slate-100">
+                          {result.ticker}
+                        </span>
+                        <span className="text-xs text-slate-400">{result.name}</span>
+                        <span className="font-mono text-[11px] text-slate-500">
                           {result.market} · {result.exchange}
                         </span>
                       </div>
@@ -241,7 +268,7 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
                           type="button"
                           onClick={() => followMutation.mutate(result)}
                           disabled={followMutation.isPending}
-                          className="rounded-md bg-emerald-500 px-3 py-1 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                          className="cursor-pointer rounded-lg bg-slate-100 px-3 py-1 text-xs font-medium text-slate-950 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {en.watchlist.follow}
                         </button>
@@ -258,7 +285,7 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
       {actionError && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-4 py-2.5 text-sm text-rose-200"
+          className="rounded-xl border border-rose-500/30 bg-rose-950/30 px-4 py-2.5 text-sm text-rose-200"
         >
           {actionError}
         </div>
@@ -267,72 +294,78 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
       {watchlistQuery.isLoading ? (
         <p className="text-sm text-slate-400">{en.watchlist.loading}</p>
       ) : watchlistQuery.isError ? (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 space-y-2">
+        <div className="rounded-xl border border-rose-500/30 bg-rose-950/20 p-5 space-y-3">
           <p className="text-sm text-rose-200">{en.watchlist.errorLoad}</p>
           <button
             type="button"
             onClick={() => void watchlistQuery.refetch()}
-            className="rounded bg-slate-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
+            className="cursor-pointer rounded-lg border border-white/[0.1] bg-[#161a22] px-3.5 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.08]"
           >
             {en.watchlist.retry}
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center space-y-2">
-          <h2 className="text-base font-semibold text-white">{en.watchlist.emptyTitle}</h2>
-          <p className="text-sm text-slate-400">{en.watchlist.emptyDescription}</p>
+        <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#101319] p-10 text-center space-y-1.5">
+          <h2 className="text-sm font-medium text-slate-100">{en.watchlist.emptyTitle}</h2>
+          <p className="text-xs text-slate-400">{en.watchlist.emptyDescription}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/50">
+        <div className="overflow-x-auto rounded-xl border border-white/[0.08] bg-[#101319]">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
+            <thead className="border-b border-white/[0.08] text-xs font-medium text-slate-400">
               <tr>
-                <th className="px-4 py-3">{en.watchlist.columns.symbol}</th>
-                <th className="px-4 py-3">{en.watchlist.columns.exchange}</th>
-                <th className="px-4 py-3">{en.watchlist.columns.price}</th>
-                <th className="px-4 py-3">{en.watchlist.columns.provenance}</th>
-                <th className="px-4 py-3">{en.watchlist.columns.note}</th>
-                <th className="px-4 py-3 text-right">{en.watchlist.columns.actions}</th>
+                <th className="px-4 py-3 font-medium">{en.watchlist.columns.symbol}</th>
+                <th className="px-4 py-3 font-medium">{en.watchlist.columns.exchange}</th>
+                <th className="px-4 py-3 font-medium">{en.watchlist.columns.price}</th>
+                <th className="px-4 py-3 font-medium">{en.watchlist.columns.provenance}</th>
+                <th className="px-4 py-3 font-medium">{en.watchlist.columns.note}</th>
+                <th className="px-4 py-3 text-right font-medium">{en.watchlist.columns.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-white/[0.06]">
               {items.map((item) => {
                 const noteValue = editingNotes[item.symbolId] ?? item.note ?? '';
                 const isOptimistic = item.symbolId < 0;
 
                 return (
-                  <tr key={`${item.market}-${item.ticker}`} className="align-top">
-                    <td className="px-4 py-3">
+                  <tr
+                    key={`${item.market}-${item.ticker}`}
+                    className="align-top transition-colors hover:bg-white/[0.02]"
+                  >
+                    <td className="px-4 py-4">
                       <Link
                         href={`/stocks/${item.market}/${encodeURIComponent(item.ticker)}`}
-                        className="font-semibold text-white hover:text-emerald-400"
+                        className="font-mono text-sm font-semibold text-slate-100 transition-colors hover:text-emerald-400"
                       >
                         {item.ticker}
                       </Link>
-                      <div className="text-xs text-slate-400">{item.name}</div>
+                      <div className="mt-0.5 text-xs text-slate-400">{item.name}</div>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="rounded bg-slate-800 px-2 py-0.5 text-xs text-slate-200">
+                    <td className="px-4 py-4">
+                      <span className="font-mono text-xs text-slate-300">
                         {item.market} · {item.exchange}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-4">
                       {item.quote ? (
-                        <div className="space-y-0.5">
-                          <div className="font-mono font-semibold text-white">
-                            {item.quote.price} {item.quote.currency}
+                        <div className="space-y-1.5">
+                          <div className="font-mono text-sm font-semibold text-slate-100 tabular-nums">
+                            {item.quote.price}{' '}
+                            <span className="text-xs font-normal text-slate-500">
+                              {item.quote.currency}
+                            </span>
                           </div>
                           <div>{renderChangeBadge(item.quote.change, item.quote.changePct)}</div>
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-400">{en.watchlist.noQuote}</span>
+                        <span className="text-xs text-slate-500">{en.watchlist.noQuote}</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-400">
+                    <td className="px-4 py-4 text-xs text-slate-400">
                       {item.quote ? (
                         <div className="space-y-0.5">
-                          <div>{formatLocalAsOf(item.quote.asOf)}</div>
-                          <div>
+                          <div className="text-slate-300">{formatLocalAsOf(item.quote.asOf)}</div>
+                          <div className="text-slate-500">
                             {item.quote.source} ·{' '}
                             {formatDelayLabel(item.quote.delayMinutes, item.quote.session)}
                           </div>
@@ -341,7 +374,7 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
                         <span>—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
                         <input
                           type="text"
@@ -355,8 +388,8 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
                               [item.symbolId]: e.target.value,
                             }))
                           }
-                          placeholder={en.watchlist.notePlaceholder}
-                          className="w-44 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-white placeholder:text-slate-500"
+                          placeholder="Add private note"
+                          className="w-44 rounded-lg border border-white/[0.08] bg-[#090b0f] px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-600 focus:border-white/25 focus:outline-none"
                         />
                         {!isOptimistic && noteValue !== (item.note ?? '') && (
                           <button
@@ -364,19 +397,19 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
                             onClick={() =>
                               noteMutation.mutate({ symbolId: item.symbolId, note: noteValue })
                             }
-                            className="rounded bg-slate-800 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700"
+                            className="cursor-pointer rounded-lg border border-white/[0.1] bg-[#161a22] px-2.5 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.08]"
                           >
                             {en.watchlist.saveNote}
                           </button>
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-4 text-right">
                       <button
                         type="button"
                         disabled={isOptimistic || unfollowMutation.isPending}
                         onClick={() => unfollowMutation.mutate(item.symbolId)}
-                        className="rounded border border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-rose-500 hover:text-rose-300 disabled:opacity-50"
+                        className="cursor-pointer rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {en.watchlist.unfollow}
                       </button>

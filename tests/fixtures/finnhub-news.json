@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1001,
+    "datetime": 1797615000,
+    "headline": "Apple reports holiday quarter hardware demand",
+    "source": "Reuters",
+    "summary": "Apple reported steady demand across key markets.",
+    "url": "https://reuters.com/tech/apple-holiday-demand?utm_source=feed"
+  },
+  {
+    "id": 1002,
+    "datetime": 1797600000,
+    "headline": "Unsafe script test item",
+    "source": "ExampleWire",
+    "summary": "<script>alert('xss')</script>Plain summary text here.",
+    "url": "https://example.com/news/apple-item"
+  }
+]

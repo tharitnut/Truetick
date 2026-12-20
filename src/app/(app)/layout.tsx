@@ -11,10 +11,10 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/50 px-4 py-2.5 text-xs text-slate-300">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#101319] px-4 py-2.5 text-xs text-slate-400">
         <span>
-          Signed in as <strong className="text-white">{session.user.name}</strong> (
-          {session.user.email})
+          Signed in as <strong className="font-medium text-slate-200">{session.user.name}</strong>{' '}
+          <span className="text-slate-500">({session.user.email})</span>
         </span>
         <SignOutButton />
       </div>
@@ -25,7 +25,7 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-400">Checking session...</p>}>
+    <Suspense fallback={<div className="h-10 rounded-xl bg-[#101319]" />}>
       <AuthenticatedShell>{children}</AuthenticatedShell>
     </Suspense>
   );

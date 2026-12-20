@@ -1,0 +1,28 @@
+{
+  "cik": "0000320193",
+  "name": "Apple Inc.",
+  "filings": {
+    "recent": {
+      "accessionNumber": [
+        "0000320193-26-000101",
+        "0000320193-26-000099"
+      ],
+      "filingDate": [
+        "2026-12-18",
+        "2026-12-10"
+      ],
+      "acceptanceDateTime": [
+        "2026-12-18T21:15:00.000Z",
+        "2026-12-10T18:00:00.000Z"
+      ],
+      "form": [
+        "8-K",
+        "4"
+      ],
+      "primaryDocDescription": [
+        "Current report",
+        "Statement of changes in beneficial ownership"
+      ]
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { StockDetailClient } from '@/components/stocks/stock-detail-client';
+import { StockDetailSkeleton } from '@/components/stocks/stock-detail-skeleton';
 import { getServerSession } from '@/server/auth/session';
 import { getStockDetail } from '@/server/services/stocks';
 
@@ -29,7 +30,7 @@ export default function StockPage({
   params: Promise<{ market: string; ticker: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-400">Loading stock details...</p>}>
+    <Suspense fallback={<StockDetailSkeleton />}>
       <StockDetailLoader params={params} />
     </Suspense>
   );

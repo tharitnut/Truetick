@@ -15,6 +15,13 @@
       "when": 1797617859931,
       "tag": "0001_polite_mandroid",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797760311174,
+      "tag": "0002_swift_the_phantom",
+      "breakpoints": true
     }
   ]
 }

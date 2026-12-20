@@ -6,29 +6,22 @@ import {
   MockQuoteProvider,
   MockSymbolSearchProvider,
 } from './mock';
-import {
-  ProviderError,
-  type HistoryProvider,
-  type NewsProvider,
-  type QuoteProvider,
-  type SymbolSearchProvider,
+import type {
+  HistoryProvider,
+  NewsProvider,
+  QuoteProvider,
+  SymbolSearchProvider,
 } from './types';
 import { FinnhubQuoteProvider, FinnhubSymbolSearchProvider } from './us/finnhub';
+import { FinnhubNewsProvider } from './us/finnhub-news';
+import { SecEdgarNewsProvider } from './us/sec-edgar';
 import { TwelveDataHistoryProvider } from './us/twelvedata';
 
 export interface ProviderRegistry {
   quotes: QuoteProvider;
   history: HistoryProvider;
-  news: NewsProvider;
+  newsSources: NewsProvider[];
   search: SymbolSearchProvider;
-}
-
-class UnimplementedNewsProvider implements NewsProvider {
-  readonly name = 'unconfigured';
-
-  async getNews(): Promise<never> {
-    throw new ProviderError('UPSTREAM_ERROR', 'news', 'Real news providers will be added in Phase 4');
-  }
 }
 
 /**
@@ -44,7 +37,7 @@ export function getProviders(market: Market = 'US'): ProviderRegistry {
     return {
       quotes: new MockQuoteProvider(),
       history: new MockHistoryProvider(),
-      news: new MockNewsProvider(),
+      newsSources: [new MockNewsProvider()],
       search: new MockSymbolSearchProvider(),
     };
   }
@@ -52,7 +45,7 @@ export function getProviders(market: Market = 'US'): ProviderRegistry {
   return {
     quotes: new FinnhubQuoteProvider(),
     history: new TwelveDataHistoryProvider(),
-    news: new UnimplementedNewsProvider(),
+    newsSources: [new SecEdgarNewsProvider(), new FinnhubNewsProvider()],
     search: new FinnhubSymbolSearchProvider(),
   };
 }

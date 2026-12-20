@@ -9,6 +9,7 @@ import {
 } from '@/server/lib/time';
 import { getProviders } from '@/server/providers/registry';
 import { getDailyHistory, type HistoryRange } from './history';
+import { getNewsForSymbol } from './news';
 import { getQuoteForSymbol } from './quotes';
 
 export async function getStockDetail(
@@ -79,7 +80,7 @@ export async function getStockDetail(
     )
     .limit(1);
 
-  const [quoteSettled, historySettled] = await Promise.allSettled([
+  const [quoteSettled, historySettled, newsSettled] = await Promise.allSettled([
     getQuoteForSymbol(
       { id: symbolRow.id, market: symbolRow.market, ticker: symbolRow.ticker },
       options
@@ -87,6 +88,10 @@ export async function getStockDetail(
     getDailyHistory(
       { id: symbolRow.id, market: symbolRow.market, ticker: symbolRow.ticker },
       range,
+      options
+    ),
+    getNewsForSymbol(
+      { id: symbolRow.id, market: symbolRow.market, ticker: symbolRow.ticker },
       options
     ),
   ]);
@@ -114,6 +119,10 @@ export async function getStockDetail(
           ? historySettled.reason.message
           : 'Could not load chart history'
         : null,
+    news:
+      newsSettled.status === 'fulfilled'
+        ? newsSettled.value
+        : { items: [], sourceStatuses: [] },
     marketStatus: {
       session: marketSession,
       nextOpenLabel: nextOpen,

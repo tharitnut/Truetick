@@ -200,3 +200,11 @@ export const alerts = pgTable('alerts', {
   active: boolean('active').default(true).notNull(),
   triggeredAt: timestamp('triggered_at', { withTimezone: true }),
 });
+
+export const providerStatus = pgTable('provider_status', {
+  sourceKey: text('source_key').primaryKey(),
+  sourceName: text('source_name').notNull(),
+  lastCheckedAt: timestamp('last_checked_at', { withTimezone: true }).defaultNow().notNull(),
+  lastSuccessAt: timestamp('last_success_at', { withTimezone: true }),
+  lastError: text('last_error'),
+});
