@@ -8,6 +8,7 @@ import {
   getNextMarketOpen,
 } from '@/server/lib/time';
 import { getProviders } from '@/server/providers/registry';
+import { getAnalysisForSymbol } from './analysis';
 import { getDailyHistory, type HistoryRange } from './history';
 import { getNewsForSymbol } from './news';
 import { getQuoteForSymbol } from './quotes';
@@ -96,6 +97,13 @@ export async function getStockDetail(
     ),
   ]);
 
+  const analysis = await getAnalysisForSymbol({
+    id: symbolRow.id,
+    market: symbolRow.market,
+    ticker: symbolRow.ticker,
+    currency: symbolRow.currency,
+  });
+
   const marketSession = getMarketSession('US');
   const nextOpen =
     marketSession === 'open'
@@ -123,6 +131,7 @@ export async function getStockDetail(
       newsSettled.status === 'fulfilled'
         ? newsSettled.value
         : { items: [], sourceStatuses: [] },
+    analysis,
     marketStatus: {
       session: marketSession,
       nextOpenLabel: nextOpen,

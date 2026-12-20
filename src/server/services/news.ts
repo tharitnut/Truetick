@@ -427,7 +427,8 @@ export async function getWatchlistNewsFeed(
     .innerJoin(schema.newsItems, eq(schema.newsSymbols.newsId, schema.newsItems.id))
     .innerJoin(schema.symbols, eq(schema.newsSymbols.symbolId, schema.symbols.id))
     .where(and(...conditions))
-    .orderBy(desc(schema.newsItems.publishedAt));
+    .orderBy(desc(schema.newsItems.publishedAt))
+    .limit(500);
 
   // Group duplicate news items across multiple watched symbols
   const grouped = new Map<number, NewsItemView>();

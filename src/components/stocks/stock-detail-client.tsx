@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { AnalysisPanel } from '@/components/analysis/analysis-panel';
 import { PriceChart } from '@/components/charts/price-chart';
 import { NewsList } from '@/components/news/news-list';
 import type { MarketSession } from '@/server/lib/time';
+import type { AnalysisView } from '@/server/services/analysis';
 import type { HistoryRange, HistoryResult } from '@/server/services/history';
 import type { NewsItemView, SourceStatusView } from '@/server/services/news';
 import type { QuoteResult } from '@/server/services/quotes';
@@ -28,6 +30,7 @@ export interface StockDetailPayload {
     items: NewsItemView[];
     sourceStatuses: SourceStatusView[];
   };
+  analysis: AnalysisView;
   marketStatus: {
     session: MarketSession;
     nextOpenLabel: string | null;
@@ -65,6 +68,7 @@ function formatDelayText(delayMinutes: number | null, session: MarketSession): s
 export function StockDetailClient({ initialData }: { initialData: StockDetailPayload }) {
   const queryClient = useQueryClient();
   const [range, setRange] = useState<HistoryRange>('3M');
+  const [activeTab, setActiveTab] = useState<'overview' | 'news' | 'analysis'>('overview');
   const { symbol } = initialData;
 
   const detailQuery = useQuery({
@@ -243,112 +247,159 @@ export function StockDetailClient({ initialData }: { initialData: StockDetailPay
         )}
       </div>
 
-      {/* Range selector + Chart */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-medium text-slate-100">Price history</h2>
-          <div
-            className="inline-flex rounded-lg border border-white/[0.08] bg-[#101319] p-1"
-            role="group"
-            aria-label="Chart range"
+      {/* Tabs */}
+      <div
+        role="tablist"
+        aria-label="Stock sections"
+        className="flex gap-1 border-b border-white/[0.08]"
+      >
+        {(
+          [
+            { id: 'overview', label: 'Overview & chart' },
+            { id: 'news', label: `News & filings (${data.news.items.length})` },
+            { id: 'analysis', label: 'Analysis' },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`cursor-pointer border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+              activeTab === tab.id
+                ? 'border-emerald-400 text-slate-100'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
           >
-            {RANGES.map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRange(r)}
-                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                  range === r
-                    ? 'bg-white/[0.1] text-slate-100'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
-        </div>
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-        {detailQuery.isLoading ? (
-          <div
-            aria-busy="true"
-            aria-label="Loading price chart"
-            className="space-y-3 rounded-xl border border-white/[0.08] bg-[#101319] p-5"
-          >
-            <div className="h-72 w-full animate-pulse rounded-lg bg-white/[0.04]" />
-            <div className="flex items-center justify-between border-t border-white/[0.06] pt-3">
-              <div className="h-3 w-2/3 animate-pulse rounded bg-white/[0.04]" />
-              <div className="h-3 w-28 animate-pulse rounded bg-white/[0.04]" />
-            </div>
-          </div>
-        ) : history ? (
-          <>
-            {history.stale && (
+      {activeTab === 'overview' && (
+        <>
+          {/* Range selector + Chart */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-medium text-slate-100">Price history</h2>
               <div
-                role="status"
-                className="flex items-center justify-between rounded-lg border border-amber-500/30 bg-amber-950/30 px-3.5 py-2 text-xs text-amber-200"
+                className="inline-flex rounded-lg border border-white/[0.08] bg-[#101319] p-1"
+                role="group"
+                aria-label="Chart range"
               >
-                <span>Showing stored candles — could not refresh ({history.error})</span>
+                {RANGES.map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setRange(r)}
+                    className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                      range === r
+                        ? 'bg-white/[0.1] text-slate-100'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {detailQuery.isLoading ? (
+              <div
+                aria-busy="true"
+                aria-label="Loading price chart"
+                className="space-y-3 rounded-xl border border-white/[0.08] bg-[#101319] p-5"
+              >
+                <div className="h-72 w-full animate-pulse rounded-lg bg-white/[0.04]" />
+                <div className="flex items-center justify-between border-t border-white/[0.06] pt-3">
+                  <div className="h-3 w-2/3 animate-pulse rounded bg-white/[0.04]" />
+                  <div className="h-3 w-28 animate-pulse rounded bg-white/[0.04]" />
+                </div>
+              </div>
+            ) : history ? (
+              <>
+                {history.stale && (
+                  <div
+                    role="status"
+                    className="flex items-center justify-between rounded-lg border border-amber-500/30 bg-amber-950/30 px-3.5 py-2 text-xs text-amber-200"
+                  >
+                    <span>Showing stored candles — could not refresh ({history.error})</span>
+                    <button
+                      type="button"
+                      onClick={() => retryRefresh.mutate()}
+                      className="cursor-pointer rounded-md bg-amber-500/20 px-2.5 py-1 font-medium text-amber-100 transition-colors hover:bg-amber-500/30"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
+                <PriceChart
+                  ticker={symbol.ticker}
+                  currency={symbol.currency}
+                  candles={history.candles}
+                  adjusted={history.adjusted}
+                />
+              </>
+            ) : (
+              <div
+                role="alert"
+                className="flex items-center justify-between rounded-xl border border-rose-500/30 bg-rose-950/30 p-6 text-sm text-rose-200"
+              >
+                <span>
+                  Could not load chart history: {data.historyError ?? 'Provider unavailable'}
+                </span>
                 <button
                   type="button"
                   onClick={() => retryRefresh.mutate()}
-                  className="cursor-pointer rounded-md bg-amber-500/20 px-2.5 py-1 font-medium text-amber-100 transition-colors hover:bg-amber-500/30"
+                  className="cursor-pointer rounded-lg border border-white/[0.1] bg-[#161a22] px-3 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.08]"
                 >
                   Retry
                 </button>
               </div>
             )}
-            <PriceChart
-              ticker={symbol.ticker}
-              currency={symbol.currency}
-              candles={history.candles}
-              adjusted={history.adjusted}
-            />
-          </>
-        ) : (
-          <div
-            role="alert"
-            className="flex items-center justify-between rounded-xl border border-rose-500/30 bg-rose-950/30 p-6 text-sm text-rose-200"
-          >
-            <span>Could not load chart history: {data.historyError ?? 'Provider unavailable'}</span>
-            <button
-              type="button"
-              onClick={() => retryRefresh.mutate()}
-              className="cursor-pointer rounded-lg border border-white/[0.1] bg-[#161a22] px-3 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.08]"
-            >
-              Retry
-            </button>
           </div>
-        )}
-      </div>
 
-      {/* Key Stats */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-white/[0.08] bg-[#101319] p-5">
-          <div className="text-xs font-medium text-slate-400">52-week range</div>
-          <div className="mt-1.5 font-mono text-lg font-semibold text-slate-100 tabular-nums">
-            {history?.low52w && history?.high52w
-              ? `${history.low52w} – ${history.high52w} ${symbol.currency}`
-              : 'Unavailable'}
+          {/* Key Stats */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="rounded-xl border border-white/[0.08] bg-[#101319] p-5">
+              <div className="text-xs font-medium text-slate-400">52-week range</div>
+              <div className="mt-1.5 font-mono text-lg font-semibold text-slate-100 tabular-nums">
+                {history?.low52w && history?.high52w
+                  ? `${history.low52w} – ${history.high52w} ${symbol.currency}`
+                  : 'Unavailable'}
+              </div>
+            </div>
+            <div className="rounded-xl border border-white/[0.08] bg-[#101319] p-5">
+              <div className="text-xs font-medium text-slate-400">Latest daily volume</div>
+              <div className="mt-1.5 font-mono text-lg font-semibold text-slate-100 tabular-nums">
+                {history?.latestVolume != null
+                  ? history.latestVolume.toLocaleString()
+                  : 'Unavailable'}
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="rounded-xl border border-white/[0.08] bg-[#101319] p-5">
-          <div className="text-xs font-medium text-slate-400">Latest daily volume</div>
-          <div className="mt-1.5 font-mono text-lg font-semibold text-slate-100 tabular-nums">
-            {history?.latestVolume != null ? history.latestVolume.toLocaleString() : 'Unavailable'}
-          </div>
-        </div>
-      </div>
+        </>
+      )}
 
-      {/* News & Filings */}
-      <section className="space-y-3">
-        <h2 className="text-base font-medium text-slate-100">News &amp; official filings</h2>
-        <NewsList
-          items={data.news.items}
-          sourceStatuses={data.news.sourceStatuses}
-          showSymbolChips={false}
+      {activeTab === 'news' && (
+        <section className="space-y-3">
+          <NewsList
+            items={data.news.items}
+            sourceStatuses={data.news.sourceStatuses}
+            showSymbolChips={false}
+          />
+        </section>
+      )}
+
+      {activeTab === 'analysis' && (
+        <AnalysisPanel
+          market={symbol.market}
+          ticker={symbol.ticker}
+          currency={symbol.currency}
+          analysis={data.analysis}
         />
-      </section>
+      )}
     </div>
   );
 }
