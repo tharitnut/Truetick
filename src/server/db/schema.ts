@@ -208,3 +208,12 @@ export const providerStatus = pgTable('provider_status', {
   lastSuccessAt: timestamp('last_success_at', { withTimezone: true }),
   lastError: text('last_error'),
 });
+
+export const refreshRuns = pgTable('refresh_runs', {
+  id: serial('id').primaryKey(),
+  lockKey: text('lock_key').notNull().unique(),
+  leaseUntil: timestamp('lease_until', { withTimezone: true }).notNull(),
+  startedAt: timestamp('started_at', { withTimezone: true }).defaultNow().notNull(),
+  finishedAt: timestamp('finished_at', { withTimezone: true }),
+  summary: jsonb('summary').$type<Record<string, unknown>>(),
+});

@@ -1,12 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import type { StockDetailPayload } from '@/components/stocks/stock-detail-client';
 import { getDb, schema } from '@/server/db/client';
-import {
-  formatInTimeZone,
-  getMarketSession,
-  getMarketTimeZone,
-  getNextMarketOpen,
-} from '@/server/lib/time';
+import { getMarketSession, getNextMarketOpen } from '@/server/lib/time';
 import { getProviders } from '@/server/providers/registry';
 import { getAnalysisForSymbol } from './analysis';
 import { getDailyHistory, type HistoryRange } from './history';
@@ -105,10 +100,8 @@ export async function getStockDetail(
   });
 
   const marketSession = getMarketSession('US');
-  const nextOpen =
-    marketSession === 'open'
-      ? null
-      : formatInTimeZone(getNextMarketOpen('US'), getMarketTimeZone('US'));
+  const nextOpenIso =
+    marketSession === 'open' ? null : getNextMarketOpen('US').toISOString();
 
   return {
     symbol: symbolRow,
@@ -134,7 +127,7 @@ export async function getStockDetail(
     analysis,
     marketStatus: {
       session: marketSession,
-      nextOpenLabel: nextOpen,
+      nextOpenIso,
     },
   };
 }

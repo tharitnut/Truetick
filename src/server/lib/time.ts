@@ -126,12 +126,13 @@ export function getMarketSession(market: Market, date: Date = new Date()): Marke
   return 'closed';
 }
 
-/**
- * Find the next regular market open timestamp (UTC Date) after `from`.
- */
-export function getNextMarketOpen(market: Market, from: Date = new Date()): Date {
+function getNextMarketBoundary(
+  market: Market,
+  boundary: 'open' | 'close',
+  from: Date = new Date()
+): Date {
   const schedule = MARKET_SCHEDULES[market];
-  // Step day-by-day in exchange local calendar up to 14 days
+  const targetMinutes = boundary === 'open' ? schedule.openMinutes : schedule.closeMinutes;
   for (let dayOffset = 0; dayOffset <= 14; dayOffset++) {
     const probe = new Date(from.getTime() + dayOffset * 24 * 60 * 60 * 1000);
     const local = getExchangeLocalParts(probe, schedule.timeZone);
@@ -139,9 +140,43 @@ export function getNextMarketOpen(market: Market, from: Date = new Date()): Date
       continue;
     }
 
-    const openUtc = exchangeLocalToUtc(local.dateStr, schedule.openMinutes, schedule.timeZone);
-    if (openUtc.getTime() > from.getTime()) {
-      return openUtc;
+    const boundaryUtc = exchangeLocalToUtc(local.dateStr, targetMinutes, schedule.timeZone);
+    if (boundaryUtc.getTime() > from.getTime()) {
+      return boundaryUtc;
+    }
+  }
+  return from;
+}
+
+/**
+ * Find the next regular market open timestamp (UTC Date) after `from`.
+ */
+export function getNextMarketOpen(market: Market, from: Date = new Date()): Date {
+  return getNextMarketBoundary(market, 'open', from);
+}
+
+/**
+ * Find the next regular market close timestamp (UTC Date) after `from`.
+ */
+export function getNextMarketClose(market: Market, from: Date = new Date()): Date {
+  return getNextMarketBoundary(market, 'close', from);
+}
+
+/**
+ * Find the most recent regular market close timestamp (UTC Date) at or before `from`.
+ */
+export function getLastMarketClose(market: Market, from: Date = new Date()): Date {
+  const schedule = MARKET_SCHEDULES[market];
+  for (let dayOffset = 0; dayOffset <= 14; dayOffset++) {
+    const probe = new Date(from.getTime() - dayOffset * 24 * 60 * 60 * 1000);
+    const local = getExchangeLocalParts(probe, schedule.timeZone);
+    if (local.weekday === 0 || local.weekday === 6 || schedule.holidays.has(local.dateStr)) {
+      continue;
+    }
+
+    const closeUtc = exchangeLocalToUtc(local.dateStr, schedule.closeMinutes, schedule.timeZone);
+    if (closeUtc.getTime() <= from.getTime()) {
+      return closeUtc;
     }
   }
   return from;

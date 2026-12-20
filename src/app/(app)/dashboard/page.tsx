@@ -1,34 +1,30 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { DashboardClient } from '@/components/dashboard/dashboard-client';
 import { getServerSession } from '@/server/auth/session';
+import { getDashboardData } from '@/server/services/dashboard';
 
-async function DashboardContent() {
+async function DashboardLoader() {
   const session = await getServerSession();
   if (!session) {
     redirect('/login');
   }
 
-  return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-      <p className="text-sm text-slate-300">
-        Top movers, watchlist news feed, and price alerts will be built here in Phase 6.
-      </p>
-      <Link
-        href="/watchlist"
-        className="inline-block rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
-      >
-        Go to Watchlist
-      </Link>
-    </section>
-  );
+  const data = await getDashboardData(session.user.id);
+  return <DashboardClient data={data} />;
 }
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-400">Loading dashboard...</p>}>
-      <DashboardContent />
+    <Suspense
+      fallback={
+        <div className="space-y-6">
+          <div className="h-12 animate-pulse rounded-xl bg-[#101319]" />
+          <div className="h-64 animate-pulse rounded-xl bg-[#101319]" />
+        </div>
+      }
+    >
+      <DashboardLoader />
     </Suspense>
   );
 }

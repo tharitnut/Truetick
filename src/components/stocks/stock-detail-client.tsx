@@ -33,7 +33,7 @@ export interface StockDetailPayload {
   analysis: AnalysisView;
   marketStatus: {
     session: MarketSession;
-    nextOpenLabel: string | null;
+    nextOpenIso: string | null;
   };
 }
 
@@ -196,7 +196,7 @@ export function StockDetailClient({ initialData }: { initialData: StockDetailPay
                 {formatDelayText(quote.delayMinutes, quote.session)} · source{' '}
                 <span className="text-slate-200">{quote.source}</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 text-slate-300">
+              <span className="inline-flex items-center gap-1.5 text-slate-300" suppressHydrationWarning>
                 <span
                   aria-hidden="true"
                   className={`h-1.5 w-1.5 rounded-full ${
@@ -205,7 +205,7 @@ export function StockDetailClient({ initialData }: { initialData: StockDetailPay
                 />
                 {data.marketStatus.session === 'open'
                   ? 'Market Open'
-                  : `Market Closed${data.marketStatus.nextOpenLabel ? ` · opens ${data.marketStatus.nextOpenLabel}` : ''}`}
+                  : `Market Closed${data.marketStatus.nextOpenIso ? ` · opens ${formatLocalTimestamp(data.marketStatus.nextOpenIso)}` : ''}`}
               </span>
             </div>
 
