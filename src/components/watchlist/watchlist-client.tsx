@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { formatFixed } from '@/lib/format';
 import { en } from '@/lib/i18n/en';
 import type { SymbolSearchResult } from '@/server/providers/types';
 import type { WatchlistEntry } from '@/server/services/watchlist';
@@ -27,8 +28,10 @@ function formatDelayLabel(delayMinutes: number | null, session: string): string 
 }
 
 function renderChangeBadge(change: string, changePct: string) {
-  const isNegative = change.startsWith('-');
-  const isZero = change === '0' || change === '0.00';
+  const formattedChange = formatFixed(change, 2);
+  const formattedPct = formatFixed(changePct, 2);
+  const isNegative = formattedChange.startsWith('-');
+  const isZero = formattedChange === '0.00';
   const arrow = isZero ? '•' : isNegative ? '▼' : '▲';
   const sign = isNegative || isZero ? '' : '+';
   const badgeClass = isZero
@@ -42,8 +45,8 @@ function renderChangeBadge(change: string, changePct: string) {
       className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs font-medium tabular-nums ${badgeClass}`}
     >
       {arrow} {sign}
-      {change} ({sign}
-      {changePct}%)
+      {formattedChange} ({sign}
+      {formattedPct}%)
     </span>
   );
 }
@@ -352,7 +355,7 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
                       {item.quote ? (
                         <div className="space-y-1.5">
                           <div className="font-mono text-sm font-semibold text-slate-100 tabular-nums">
-                            {item.quote.price}{' '}
+                            {formatFixed(item.quote.price, 2)}{' '}
                             <span className="text-xs font-normal text-slate-500">
                               {item.quote.currency}
                             </span>

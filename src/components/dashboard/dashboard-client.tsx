@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { MiniSparkline } from '@/components/charts/mini-sparkline';
 import { NewsList } from '@/components/news/news-list';
+import { formatFixed } from '@/lib/format';
 import type { DashboardData } from '@/server/services/dashboard';
 
 function formatLocalDateTime(iso: string): string {
@@ -140,7 +141,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                 <span>
                   <strong className="font-mono">{alert.ticker}</strong> crossed {alert.condition}{' '}
                   <span className="font-mono tabular-nums">
-                    {alert.threshold} {alert.currency}
+                    {formatFixed(alert.threshold, 2)} {alert.currency}
                   </span>{' '}
                   <span className="text-xs text-amber-300/80">
                     ({formatLocalDateTime(alert.triggeredAt!)})
@@ -194,8 +195,9 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                 </thead>
                 <tbody className="divide-y divide-white/[0.06]">
                   {data.movers.map((item) => {
-                    const isNeg = item.quote?.change.startsWith('-') ?? false;
-                    const sign = !item.quote || isNeg || item.quote.change === '0.00' ? '' : '+';
+                    const formattedChange = item.quote ? formatFixed(item.quote.change, 2) : null;
+                    const isNeg = formattedChange?.startsWith('-') ?? false;
+                    const sign = !formattedChange || isNeg || formattedChange === '0.00' ? '' : '+';
                     const arrow = !item.quote ? '' : isNeg ? '▼ ' : '▲ ';
                     return (
                       <tr
@@ -215,7 +217,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                           {item.quote ? (
                             <div className="space-y-0.5">
                               <div>
-                                {item.quote.price}{' '}
+                                {formatFixed(item.quote.price, 2)}{' '}
                                 <span className="text-xs text-slate-500">
                                   {item.quote.currency}
                                 </span>
@@ -233,7 +235,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                             <span className={isNeg ? 'text-rose-300' : 'text-emerald-300'}>
                               {arrow}
                               {sign}
-                              {item.quote.changePct}%
+                              {formatFixed(item.quote.changePct, 2)}%
                             </span>
                           ) : (
                             '—'
@@ -333,7 +335,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                       <strong className="font-mono text-slate-100">{alert.ticker}</strong>{' '}
                       {alert.condition}{' '}
                       <span className="font-mono tabular-nums">
-                        {alert.threshold} {alert.currency}
+                        {formatFixed(alert.threshold, 2)} {alert.currency}
                       </span>
                     </span>
                     <button

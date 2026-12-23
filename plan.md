@@ -20,22 +20,22 @@
 
 ## Contents
 
-| # | Section | Estimate |
-|---|---------|----------|
-| 1 | [What the project does and how news stays accurate](#1-what-the-project-does-and-how-news-stays-accurate) | – |
-| 2 | [Scope and technical decisions](#2-scope-and-technical-decisions) | – |
-| 3 | [Project Context (for the agent)](#3-project-context-for-the-agent-to-read-before-every-task) | – |
-| 4 | [Phase 0: data source research and setup](#4-phase-0-data-source-research-and-setup) | 2–4 hours |
-| 5 | [Phase 1: foundation, database, provider interfaces, mock provider](#5-phase-1-foundation-database-provider-interfaces-mock-provider) | 1–2 days |
-| 6 | [Phase 2: login and watchlist](#6-phase-2-login-and-watchlist) | 1–2 days |
-| 7 | [Phase 3: quotes and charts](#7-phase-3-quotes-and-charts) | 2–3 days |
-| 8 | [Phase 4: news](#8-phase-4-news) | 2 days |
-| 9 | [Phase 5: analysis](#9-phase-5-analysis) | 2–3 days |
-| 10 | [Phase 6: dashboard, background refresh, price alerts](#10-phase-6-dashboard-background-refresh-price-alerts) | 1–2 days |
-| 11 | [Phase 7: tests, accessibility, CI, deploy](#11-phase-7-tests-accessibility-ci-deploy) | 1–2 days |
-| 12 | [Phase 8: optional extras](#12-phase-8-optional-extras-ordered-by-value) | as you like |
-| 13 | [Common pitfalls](#13-common-pitfalls) | – |
-| 14 | [Interview prep and legal / data-terms cautions](#14-interview-prep-and-legal--data-terms-cautions) | – |
+| #  | Section                                                                                                                              | Estimate    |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| 1  | [What the project does and how news stays accurate](#1-what-the-project-does-and-how-news-stays-accurate)                             | –          |
+| 2  | [Scope and technical decisions](#2-scope-and-technical-decisions)                                                                     | –          |
+| 3  | [Project Context (for the agent)](#3-project-context-for-the-agent-to-read-before-every-task)                                         | –          |
+| 4  | [Phase 0: data source research and setup](#4-phase-0-data-source-research-and-setup)                                                  | 2–4 hours  |
+| 5  | [Phase 1: foundation, database, provider interfaces, mock provider](#5-phase-1-foundation-database-provider-interfaces-mock-provider) | 1–2 days   |
+| 6  | [Phase 2: login and watchlist](#6-phase-2-login-and-watchlist)                                                                        | 1–2 days   |
+| 7  | [Phase 3: quotes and charts](#7-phase-3-quotes-and-charts)                                                                            | 2–3 days   |
+| 8  | [Phase 4: news](#8-phase-4-news)                                                                                                      | 2 days      |
+| 9  | [Phase 5: analysis](#9-phase-5-analysis)                                                                                              | 2–3 days   |
+| 10 | [Phase 6: dashboard, background refresh, price alerts](#10-phase-6-dashboard-background-refresh-price-alerts)                         | 1–2 days   |
+| 11 | [Phase 7: tests, accessibility, CI, deploy](#11-phase-7-tests-accessibility-ci-deploy)                                                | 1–2 days   |
+| 12 | [Phase 8: optional extras](#12-phase-8-optional-extras-ordered-by-value)                                                              | as you like |
+| 13 | [Common pitfalls](#13-common-pitfalls)                                                                                                | –          |
+| 14 | [Interview prep and legal / data-terms cautions](#14-interview-prep-and-legal--data-terms-cautions)                                   | –          |
 
 ---
 
@@ -47,13 +47,13 @@ Truetick lets a signed-in user follow US stocks and see each stock's price, char
 
 The biggest risk of an AI-assisted stock site is **news that is not true**: AI inventing a headline, summarizing wrongly, or mixing in news about another stock. The plan sets these rules:
 
-| Rule | How |
-|------|-----|
-| **News comes only from real sources** | Store and show only what the source provided: headline, source name, published time, original URL, (snippet if the source gives one). Never edit or translate headlines, never summarize with AI. (If a summary is ever added it must be a separate box labelled "AI summary", in the optional phase.) |
-| **Separate trust tiers** | **Tier A (official documents):** SEC filings (EDGAR).<br>**Tier B (news outlets):** news from an API/feed that names its source.<br>Every item shows its tier badge. |
-| **Link news to the right stock** | Use only the association the provider states itself (e.g. by ticker or feed topic). Never guess by searching text or asking an AI. Store the reason for each match in the database. |
-| **No duplicates, no fakes, no silent staleness** | Dedupe by canonical URL (strip utm etc.), show last-fetched time ("Updated 14:05"), and when fetching fails show old items with a message instead of hiding the problem. |
-| **Safe rendering** | External text is untrusted: escape everything, never use `dangerouslySetInnerHTML` for news, links open in a new tab with `rel="noopener noreferrer"`. |
+| Rule                                                   | How                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **News comes only from real sources**            | Store and show only what the source provided: headline, source name, published time, original URL, (snippet if the source gives one). Never edit or translate headlines, never summarize with AI. (If a summary is ever added it must be a separate box labelled "AI summary", in the optional phase.) |
+| **Separate trust tiers**                         | **Tier A (official documents):** SEC filings (EDGAR).**Tier B (news outlets):** news from an API/feed that names its source.Every item shows its tier badge.                                                                                                                               |
+| **Link news to the right stock**                 | Use only the association the provider states itself (e.g. by ticker or feed topic). Never guess by searching text or asking an AI. Store the reason for each match in the database.                                                                                                                    |
+| **No duplicates, no fakes, no silent staleness** | Dedupe by canonical URL (strip utm etc.), show last-fetched time ("Updated 14:05"), and when fetching fails show old items with a message instead of hiding the problem.                                                                                                                               |
+| **Safe rendering**                               | External text is untrusted: escape everything, never use `dangerouslySetInnerHTML` for news, links open in a new tab with `rel="noopener noreferrer"`.                                                                                                                                             |
 
 > [!IMPORTANT]
 > **Limitation to accept from the start:** news that covers "every outlet" for free and within the terms of use does not exist. The plan picks *few but verifiable* sources instead of aggregating everything, and the site states plainly which sources it covers.
@@ -66,17 +66,17 @@ The biggest risk of an AI-assisted stock site is **news that is not true**: AI i
 - **Out of scope:** real trading, buy/sell advice, professional real-time data, AI-written or AI-summarized news.
 - **Deferred:** Thai SET market (see phase 8).
 
-| Topic | Decision | Short reason |
-|-------|----------|--------------|
-| **Framework** | Next.js (App Router), latest stable + strict TypeScript | Fullstack in one project, builds on the Teamboard Web project |
-| **Database** | PostgreSQL on Neon + Drizzle ORM (migrations with drizzle-kit) | SQL-first, light, no binaries to fight at deploy time (Prisma is fine if you prefer it) |
-| **Auth** | A maintained auth library (e.g. Auth.js or whatever its official docs now recommend), GitHub OAuth first | No hand-rolled passwords; always check the library's current status before choosing |
-| **Data providers** | Adapter pattern: `QuoteProvider`, `HistoryProvider`, `NewsProvider` interfaces, with a mock provider for dev and tests | Swap sources without touching the rest, develop without API keys |
-| **Charts** | lightweight-charts (check license and attribution) or Recharts | Fast price charts |
-| **Analysis** | Layer 1: indicators (SMA, RSI, 52-week range, volatility, volume) computed in our own code, tested against reference values.<br>Layer 2 (optional): LLM commentary that receives only real numbers and fetched headlines | Layer 1 is verifiable; layer 2 only explains and is always labelled |
-| **Background jobs** | A secret-protected refresh endpoint + a scheduler (GitHub Actions schedule or platform cron; check current quotas) | No own server, no Docker |
-| **Tests** | Vitest (indicators, adapters with fixtures), Playwright (main flows) | No live API calls in tests, so quotas are never hit |
-| **Deploy** | Vercel + Neon | Free tier, fits the existing portfolio |
+| Topic                     | Decision                                                                                                                                                                                                             | Short reason                                                                            |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **Framework**       | Next.js (App Router), latest stable + strict TypeScript                                                                                                                                                              | Fullstack in one project, builds on the Teamboard Web project                           |
+| **Database**        | PostgreSQL on Neon + Drizzle ORM (migrations with drizzle-kit)                                                                                                                                                       | SQL-first, light, no binaries to fight at deploy time (Prisma is fine if you prefer it) |
+| **Auth**            | A maintained auth library (e.g. Auth.js or whatever its official docs now recommend), GitHub OAuth first                                                                                                             | No hand-rolled passwords; always check the library's current status before choosing     |
+| **Data providers**  | Adapter pattern: `QuoteProvider`, `HistoryProvider`, `NewsProvider` interfaces, with a mock provider for dev and tests                                                                                         | Swap sources without touching the rest, develop without API keys                        |
+| **Charts**          | lightweight-charts (check license and attribution) or Recharts                                                                                                                                                       | Fast price charts                                                                       |
+| **Analysis**        | Layer 1: indicators (SMA, RSI, 52-week range, volatility, volume) computed in our own code, tested against reference values.Layer 2 (optional): LLM commentary that receives only real numbers and fetched headlines | Layer 1 is verifiable; layer 2 only explains and is always labelled                     |
+| **Background jobs** | A secret-protected refresh endpoint + a scheduler (GitHub Actions schedule or platform cron; check current quotas)                                                                                                   | No own server, no Docker                                                                |
+| **Tests**           | Vitest (indicators, adapters with fixtures), Playwright (main flows)                                                                                                                                                 | No live API calls in tests, so quotas are never hit                                     |
+| **Deploy**          | Vercel + Neon                                                                                                                                                                                                        | Free tier, fits the existing portfolio                                                  |
 
 ---
 
@@ -94,12 +94,12 @@ This phase **must not be skipped**: the project depends entirely on external dat
 
 ### 4.1 What was checkable when this plan was written (a starting point, not a final answer)
 
-| Source | What was found | What you must verify |
-|--------|----------------|----------------------|
-| **SEC EDGAR** (US, official) | Filings by US-listed companies, free to access. Requires a User-Agent with a name and contact email, and a limit of 10 requests per second (official docs say it may be lower). No scraping bots. | The endpoints that list filings per company, and how to map a ticker to a CIK |
-| **Twelve Data** | Multi-market price API with a free plan. | Current free quota, whether US real-time/delayed data is included, and display terms |
-| **Finnhub** (US quotes + news) | Has price, company data and company-news APIs (pricing page could not be opened when checked). | Free-plan quota, which endpoints are free, which markets company news covers, and public display terms |
-| **Yahoo Finance** (unofficial) | Common libraries exist, but it is not a supported API. | **Not recommended** for a public deployed site: risk of blocking and terms violations |
+| Source                               | What was found                                                                                                                                                                                    | What you must verify                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **SEC EDGAR** (US, official)   | Filings by US-listed companies, free to access. Requires a User-Agent with a name and contact email, and a limit of 10 requests per second (official docs say it may be lower). No scraping bots. | The endpoints that list filings per company, and how to map a ticker to a CIK                          |
+| **Twelve Data**                | Multi-market price API with a free plan.                                                                                                                                                          | Current free quota, whether US real-time/delayed data is included, and display terms                   |
+| **Finnhub** (US quotes + news) | Has price, company data and company-news APIs (pricing page could not be opened when checked).                                                                                                    | Free-plan quota, which endpoints are free, which markets company news covers, and public display terms |
+| **Yahoo Finance** (unofficial) | Common libraries exist, but it is not a supported API.                                                                                                                                            | **Not recommended** for a public deployed site: risk of blocking and terms violations            |
 
 ### 4.2 Tasks for phase 0
 
@@ -302,14 +302,14 @@ Run npm run check and report. List exactly which sources are live.
 
 **Goal:** an analysis page that can be traced back. Layer 1 is self-computed indicators summarized by readable rules. Layer 2 (optional) is LLM commentary inside strict limits. The emphasis is *honesty and verifiability* rather than prediction accuracy.
 
-| Indicator (layer 1) | Short meaning | How to read it (on the page) |
-|---------------------|---------------|------------------------------|
-| **SMA 20/50/200** | Average close over the last 20/50/200 days | Price above/below the line; SMA20 crossing above/below SMA50 |
-| **RSI 14 (Wilder)** | Strength of recent up/down moves, 0–100 | Above 70 = strong rise (possibly overheated), below 30 = strong fall |
-| **52-week range** | Highest/lowest in the past year | Where the price sits, as a % of the range |
-| **30-day volatility** | Std dev of daily returns (annualized) | Compared with the stock's own history |
-| **Volume** | Latest volume vs the 20-day average | How many times higher/lower than normal |
-| **Period returns** | 1 week / 1 month / 3 months / YTD | Shown as % with the start date used |
+| Indicator (layer 1)         | Short meaning                              | How to read it (on the page)                                         |
+| --------------------------- | ------------------------------------------ | -------------------------------------------------------------------- |
+| **SMA 20/50/200**     | Average close over the last 20/50/200 days | Price above/below the line; SMA20 crossing above/below SMA50         |
+| **RSI 14 (Wilder)**   | Strength of recent up/down moves, 0–100   | Above 70 = strong rise (possibly overheated), below 30 = strong fall |
+| **52-week range**     | Highest/lowest in the past year            | Where the price sits, as a % of the range                            |
+| **30-day volatility** | Std dev of daily returns (annualized)      | Compared with the stock's own history                                |
+| **Volume**            | Latest volume vs the 20-day average        | How many times higher/lower than normal                              |
+| **Period returns**    | 1 week / 1 month / 3 months / YTD          | Shown as % with the start date used                                  |
 
 **PROMPT · Phase 5**
 
@@ -441,39 +441,39 @@ Run npm run check and the e2e suite. Report what must be done manually in Vercel
 
 ## 12. Phase 8: optional extras (ordered by value)
 
-| Extra | What you get | Difficulty |
-|-------|--------------|------------|
+| Extra                               | What you get                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Difficulty               |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | **Add the Thai market (SET)** | Re-run the phase 0 research for Thai data first: Settrade Open API eligibility, cost and public-display terms; SET announcements (link-out if automated use is not allowed); Thai news feeds that permit use. Then add `th/` adapters, a SET calendar in `time.ts`, THB currency, and a per-market SAMPLE DATA banner if any TH data is still mock. If no legitimate free source exists, fall back to (a) end-of-day prices from a licensed source, (b) local/private use only, or (c) linking to SET's own price page. | Hard (mostly data terms) |
-| **Email alerts** | Daily digest of tier A news for the watchlist, or an alert when a price crosses a threshold (email provider with a free plan), with an unsubscribe link | Medium |
-| **Paper portfolio** | Record shares and a hypothetical cost basis, compute P/L from the latest price, decimal arithmetic throughout | Medium |
-| **Company fundamentals** | P/E, dividends, market cap from a provider that permits it, with as-of dates and the dividend payment date | Medium |
-| **Multi-stock comparison** | Chart normalized to 100 at the start, compare a few stocks or against an index | Easy–Medium |
-| **Separate AI summary box** | Per-stock news summary in its own box labelled "AI summary", using only stored headlines and citing a link for every sentence (decide on the risk of wrong information before enabling) | Hard |
-| **PWA mobile app** | Installable, offline view of the last cache, and push notifications | Medium–Hard |
-| **Metrics and Sentry** | Track each provider's success/failure rate, response time and remaining quota, to see problems before users do | Easy |
+| **Email alerts**              | Daily digest of tier A news for the watchlist, or an alert when a price crosses a threshold (email provider with a free plan), with an unsubscribe link                                                                                                                                                                                                                                                                                                                                                                     | Medium                   |
+| **Paper portfolio**           | Record shares and a hypothetical cost basis, compute P/L from the latest price, decimal arithmetic throughout                                                                                                                                                                                                                                                                                                                                                                                                               | Medium                   |
+| **Company fundamentals**      | P/E, dividends, market cap from a provider that permits it, with as-of dates and the dividend payment date                                                                                                                                                                                                                                                                                                                                                                                                                  | Medium                   |
+| **Multi-stock comparison**    | Chart normalized to 100 at the start, compare a few stocks or against an index                                                                                                                                                                                                                                                                                                                                                                                                                                              | Easy–Medium             |
+| **Separate AI summary box**   | Per-stock news summary in its own box labelled "AI summary", using only stored headlines and citing a link for every sentence (decide on the risk of wrong information before enabling)                                                                                                                                                                                                                                                                                                                                     | Hard                     |
+| **PWA mobile app**            | Installable, offline view of the last cache, and push notifications                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Medium–Hard             |
+| **Metrics and Sentry**        | Track each provider's success/failure rate, response time and remaining quota, to see problems before users do                                                                                                                                                                                                                                                                                                                                                                                                              | Easy                     |
 
 ---
 
 ## 13. Common pitfalls
 
-| Problem | Symptom | Fix |
-|---------|---------|-----|
-| AI invents or mis-summarizes news | Headline or facts not in the original | Never use an LLM to produce news text; store the original headline and link (rule 1 in AGENTS.md) |
-| News linked to the wrong stock | News about one ticker shows up under a similarly named one | Use only associations the source provides, and store `match_basis` so it can be audited |
-| Price without a timestamp | Users think a delayed or yesterday's close is live | Label source, time, delay and currency everywhere a price appears |
-| Decimal errors | 0.1 + 0.2 is wrong, rounding distorts numbers | Store numeric in the DB and strings in TS, use a decimal library for arithmetic |
-| Time zones and DST | US market opens at the wrong time around daylight-saving changes | Use the market's time zone (America/New_York), never compute offsets by hand, and test around the change dates |
-| Market holidays | Fetching on a holiday returns empty data or shows "open" | Keep the holiday calendar as data in code, update it every year, never assume weekday = open |
-| Different symbol names per provider | Some providers use `BRK.B`, others `BRK-B` | Store `provider_symbol` per provider and let each adapter translate |
-| Adjusted prices | Chart jumps after a split or dividend | State whether prices are adjusted (`adjusted`) and say so on the page |
-| Hitting quotas / getting blocked | Repeated 429s, key suspended | Central token bucket, DB cache, request dedupe, backoff, refresh only when needed |
-| Violating data terms | Showing data you may not display publicly, or scraping sites that forbid bots | Record terms in phase 0, link out when unclear, never scrape secretly; SEC requires a contactable User-Agent |
-| XSS via news | Tags or `javascript:` URLs in headlines/snippets | Escape everywhere, never `dangerouslySetInnerHTML`, allow only http/https at ingest |
-| Prompt injection via headlines | A headline tells the LLM to recommend buying | Pass headlines as data, tell the system prompt to ignore instructions in data, and filter advice-like output |
-| Wrong indicators | RSI does not match other tools | Use Wilder smoothing correctly, test against pandas, and state the method and data range on the page |
-| Overlapping background jobs | Two cron runs collide, double-fetch, hit quota | Lease / advisory lock and a per-run summary |
-| Serverless timeout | Refresh runs longer than the function limit | Set a per-run time budget, split work into small batches, check the plan's limits |
-| Mock data in production | Users see fake news/prices that look real | SAMPLE DATA banner, `[SAMPLE]` title prefix, mocks disabled in production, and a test that checks it |
+| Problem                             | Symptom                                                                       | Fix                                                                                                            |
+| ----------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| AI invents or mis-summarizes news   | Headline or facts not in the original                                         | Never use an LLM to produce news text; store the original headline and link (rule 1 in AGENTS.md)              |
+| News linked to the wrong stock      | News about one ticker shows up under a similarly named one                    | Use only associations the source provides, and store `match_basis` so it can be audited                      |
+| Price without a timestamp           | Users think a delayed or yesterday's close is live                            | Label source, time, delay and currency everywhere a price appears                                              |
+| Decimal errors                      | 0.1 + 0.2 is wrong, rounding distorts numbers                                 | Store numeric in the DB and strings in TS, use a decimal library for arithmetic                                |
+| Time zones and DST                  | US market opens at the wrong time around daylight-saving changes              | Use the market's time zone (America/New_York), never compute offsets by hand, and test around the change dates |
+| Market holidays                     | Fetching on a holiday returns empty data or shows "open"                      | Keep the holiday calendar as data in code, update it every year, never assume weekday = open                   |
+| Different symbol names per provider | Some providers use `BRK.B`, others `BRK-B`                                | Store `provider_symbol` per provider and let each adapter translate                                          |
+| Adjusted prices                     | Chart jumps after a split or dividend                                         | State whether prices are adjusted (`adjusted`) and say so on the page                                        |
+| Hitting quotas / getting blocked    | Repeated 429s, key suspended                                                  | Central token bucket, DB cache, request dedupe, backoff, refresh only when needed                              |
+| Violating data terms                | Showing data you may not display publicly, or scraping sites that forbid bots | Record terms in phase 0, link out when unclear, never scrape secretly; SEC requires a contactable User-Agent   |
+| XSS via news                        | Tags or `javascript:` URLs in headlines/snippets                            | Escape everywhere, never `dangerouslySetInnerHTML`, allow only http/https at ingest                          |
+| Prompt injection via headlines      | A headline tells the LLM to recommend buying                                  | Pass headlines as data, tell the system prompt to ignore instructions in data, and filter advice-like output   |
+| Wrong indicators                    | RSI does not match other tools                                                | Use Wilder smoothing correctly, test against pandas, and state the method and data range on the page           |
+| Overlapping background jobs         | Two cron runs collide, double-fetch, hit quota                                | Lease / advisory lock and a per-run summary                                                                    |
+| Serverless timeout                  | Refresh runs longer than the function limit                                   | Set a per-run time budget, split work into small batches, check the plan's limits                              |
+| Mock data in production             | Users see fake news/prices that look real                                     | SAMPLE DATA banner, `[SAMPLE]` title prefix, mocks disabled in production, and a test that checks it         |
 
 ---
 
@@ -492,6 +492,7 @@ Run npm run check and the e2e suite. Report what must be done manually in Vercel
 
 > [!WARNING]
 > **Cautions before going public**
+>
 > 1. Showing market data publicly may require rights or a license from the data provider or exchange. Read each provider's terms carefully; if unsure, use it as a private tool or as a demo with clearly labelled sample data.
 > 2. This site is informational only and **not investment advice**. Say so on the site and in the README.
 > 3. This plan is not legal or financial advice. If you offer a commercial service or have many users, consult a professional before launching.

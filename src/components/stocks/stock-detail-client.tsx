@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { AnalysisPanel } from '@/components/analysis/analysis-panel';
 import { PriceChart } from '@/components/charts/price-chart';
 import { NewsList } from '@/components/news/news-list';
+import { formatFixed } from '@/lib/format';
 import type { MarketSession } from '@/server/lib/time';
 import type { AnalysisView } from '@/server/services/analysis';
 import type { HistoryRange, HistoryResult } from '@/server/services/history';
@@ -180,15 +181,15 @@ export function StockDetailClient({ initialData }: { initialData: StockDetailPay
           <>
             <div className="flex flex-wrap items-center gap-4">
               <span className="font-mono text-3xl font-semibold tracking-tight text-slate-100 tabular-nums sm:text-4xl">
-                {quote.price}{' '}
+                {formatFixed(quote.price, 2)}{' '}
                 <span className="text-base font-normal text-slate-500">{quote.currency}</span>
               </span>
               <span
                 className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 font-mono text-sm font-medium tabular-nums ${changePillClass}`}
               >
                 {arrow} {sign}
-                {quote.change} ({sign}
-                {quote.changePct}%)
+                {formatFixed(quote.change, 2)} ({sign}
+                {formatFixed(quote.changePct, 2)}%)
               </span>
             </div>
 
