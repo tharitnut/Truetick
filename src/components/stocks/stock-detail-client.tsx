@@ -142,6 +142,22 @@ export function StockDetailClient({ initialData }: { initialData: StockDetailPay
 
   return (
     <div className="space-y-6">
+      {detailQuery.isError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/30 bg-rose-950/30 px-4 py-2.5 text-xs text-rose-200"
+        >
+          <span>Could not refresh {range} stock data. Showing last loaded view.</span>
+          <button
+            type="button"
+            onClick={() => void detailQuery.refetch()}
+            disabled={detailQuery.isFetching}
+            className="cursor-pointer rounded-md border border-rose-400/40 px-2.5 py-1 font-medium text-rose-100 hover:bg-rose-500/20 disabled:opacity-50"
+          >
+            {detailQuery.isFetching ? 'Retrying...' : 'Retry'}
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link

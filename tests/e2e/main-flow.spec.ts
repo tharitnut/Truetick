@@ -77,10 +77,12 @@ test.describe('Phase 7 E2E: Main flow, failure modes, and accessibility', () => 
   }) => {
     await signInTestUser(page);
 
-    let failedOnce = false;
-    await page.route('**/api/stocks/US/AAPL*', async (route) => {
-      if (!failedOnce) {
-        failedOnce = true;
+    await page.goto('/stocks/US/AAPL');
+    await expect(page.getByText(/USD/).first()).toBeVisible();
+
+    let shouldFail = true;
+    await page.route('**/api/stocks/US/AAPL*range=1Y*', async (route) => {
+      if (shouldFail) {
         await route.fulfill({
           status: 500,
           contentType: 'application/json',
@@ -91,11 +93,13 @@ test.describe('Phase 7 E2E: Main flow, failure modes, and accessibility', () => 
       await route.continue();
     });
 
-    await page.goto('/stocks/US/AAPL');
+    await page.getByRole('button', { name: '1Y' }).click();
     const retryButton = page.getByRole('button', { name: /Retry/i });
-    await expect(retryButton).toBeVisible();
+    await expect(retryButton).toBeVisible({ timeout: 10_000 });
 
+    shouldFail = false;
     await retryButton.click();
+    await expect(retryButton).toHaveCount(0);
     await expect(page.getByText(/USD/).first()).toBeVisible();
   });
 
@@ -105,7 +109,7 @@ test.describe('Phase 7 E2E: Main flow, failure modes, and accessibility', () => 
     await signInTestUser(page);
 
     await page.goto('/sources');
-    await expect(page.getByRole('heading', { name: /Data sources & limitations/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Data sources and limitations/i })).toBeVisible();
     await assertNoSeriousA11yViolations(page, '/sources');
 
     await page.goto('/dashboard');
