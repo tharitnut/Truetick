@@ -15,7 +15,7 @@ export interface QuoteResult extends NormalizedQuote {
 export function getQuoteCacheTtlMs(session: MarketSession): number {
   switch (session) {
     case 'open':
-      return 60_000; // 1 minute while market is open
+      return 30_000; // 30 seconds while market is open
     case 'pre':
     case 'post':
       return 2 * 60_000; // 2 minutes during extended hours

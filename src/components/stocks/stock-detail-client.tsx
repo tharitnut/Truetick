@@ -83,6 +83,8 @@ export function StockDetailClient({ initialData }: { initialData: StockDetailPay
       return (await res.json()) as StockDetailPayload;
     },
     initialData: range === '3M' ? initialData : undefined,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
   });
 
   const retryRefresh = useMutation({

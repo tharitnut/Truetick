@@ -73,6 +73,8 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
       return data.items;
     },
     initialData: initialItems,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
   });
 
   const searchQuery = useQuery({

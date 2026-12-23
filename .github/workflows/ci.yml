@@ -28,3 +28,30 @@ jobs:
           USE_MOCK_PROVIDERS: 'true'
           DATABASE_URL: 'postgresql://placeholder:placeholder@localhost:5432/truetick'
           AUTH_SECRET: 'ci-build-placeholder-secret'
+
+  e2e:
+    needs: check-and-build
+    if: ${{ secrets.DATABASE_URL_TEST != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_TEST }}
+
+      - run: npm run test:e2e
+        env:
+          USE_MOCK_PROVIDERS: 'true'
+          ENABLE_TEST_AUTH: 'true'
+          DATABASE_URL: ${{ secrets.DATABASE_URL_TEST }}
+          AUTH_SECRET: 'ci-e2e-test-secret'
