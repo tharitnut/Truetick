@@ -31,27 +31,38 @@ jobs:
 
   e2e:
     needs: check-and-build
-    if: ${{ secrets.DATABASE_URL_TEST != '' }}
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL_TEST: ${{ secrets.DATABASE_URL_TEST }}
     steps:
+      - name: Skip E2E when DATABASE_URL_TEST is not set
+        if: ${{ env.DATABASE_URL_TEST == '' }}
+        run: echo "Skipping Playwright E2E because DATABASE_URL_TEST secret is not configured."
+
       - uses: actions/checkout@v4
+        if: ${{ env.DATABASE_URL_TEST != '' }}
 
       - uses: actions/setup-node@v4
+        if: ${{ env.DATABASE_URL_TEST != '' }}
         with:
           node-version: '22'
           cache: npm
 
-      - run: npm ci
+      - if: ${{ env.DATABASE_URL_TEST != '' }}
+        run: npm ci
 
-      - run: npx playwright install --with-deps chromium
+      - if: ${{ env.DATABASE_URL_TEST != '' }}
+        run: npx playwright install --with-deps chromium
 
-      - run: npm run db:migrate
+      - if: ${{ env.DATABASE_URL_TEST != '' }}
+        run: npm run db:migrate
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL_TEST }}
+          DATABASE_URL: ${{ env.DATABASE_URL_TEST }}
 
-      - run: npm run test:e2e
+      - if: ${{ env.DATABASE_URL_TEST != '' }}
+        run: npm run test:e2e
         env:
           USE_MOCK_PROVIDERS: 'true'
           ENABLE_TEST_AUTH: 'true'
-          DATABASE_URL: ${{ secrets.DATABASE_URL_TEST }}
+          DATABASE_URL: ${{ env.DATABASE_URL_TEST }}
           AUTH_SECRET: 'ci-e2e-test-secret'
