@@ -210,6 +210,9 @@ export function StockDetailClient({ initialData }: { initialData: StockDetailPay
                   ? 'Market Open'
                   : `Market Closed${data.marketStatus.nextOpenIso ? ` · opens ${formatLocalTimestamp(data.marketStatus.nextOpenIso)}` : ''}`}
               </span>
+              <span aria-live="polite" className="font-mono text-slate-400">
+                · {detailQuery.isFetching ? 'Updating…' : 'Auto 30s'}
+              </span>
             </div>
 
             {quote.stale && (

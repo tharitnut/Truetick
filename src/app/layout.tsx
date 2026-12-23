@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { Suspense } from 'react';
+import { NavLinks } from '@/components/ui/nav-links';
 import { QueryProvider } from '@/components/ui/query-provider';
 import { en } from '@/lib/i18n/en';
 import { isMockProvidersEnabled } from '@/server/lib/env';
@@ -61,26 +63,32 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <span>{en.appName}</span>
             </Link>
 
-            <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
-              <Link
-                href="/watchlist"
-                className="rounded-lg px-3 py-1.5 font-medium text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-slate-400"
-              >
-                {en.nav.watchlist}
-              </Link>
-              <Link
-                href="/news"
-                className="rounded-lg px-3 py-1.5 font-medium text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-slate-400"
-              >
-                News
-              </Link>
-              <Link
-                href="/dashboard"
-                className="rounded-lg px-3 py-1.5 font-medium text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-slate-400"
-              >
-                {en.nav.dashboard}
-              </Link>
-            </nav>
+            <Suspense
+              fallback={
+                <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
+                  <Link
+                    href="/watchlist"
+                    className="inline-flex min-h-[40px] items-center rounded-lg px-3 py-1.5 font-medium text-slate-400 sm:min-h-0"
+                  >
+                    {en.nav.watchlist}
+                  </Link>
+                  <Link
+                    href="/news"
+                    className="inline-flex min-h-[40px] items-center rounded-lg px-3 py-1.5 font-medium text-slate-400 sm:min-h-0"
+                  >
+                    News
+                  </Link>
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex min-h-[40px] items-center rounded-lg px-3 py-1.5 font-medium text-slate-400 sm:min-h-0"
+                  >
+                    {en.nav.dashboard}
+                  </Link>
+                </nav>
+              }
+            >
+              <NavLinks />
+            </Suspense>
           </div>
         </header>
 

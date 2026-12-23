@@ -207,9 +207,13 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
             US equities with cached quotes and source provenance
           </p>
         </div>
-        <span className="font-mono text-xs text-slate-500 tabular-nums">
-          {items.length} / 50 symbols
-        </span>
+        <div className="flex items-center gap-3 font-mono text-xs text-slate-400 tabular-nums">
+          <span aria-live="polite" className="text-slate-400">
+            {watchlistQuery.isFetching ? 'Updating…' : 'Auto 60s'}
+          </span>
+          <span className="text-slate-500">·</span>
+          <span>{items.length} / 50 symbols</span>
+        </div>
       </div>
 
       <div className="space-y-2">
@@ -234,7 +238,7 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by ticker or company"
-            className="w-full rounded-xl border border-white/[0.08] bg-[#101319] py-2.5 pl-10 pr-4 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-white/25 focus:outline-none"
+            className="w-full rounded-xl border border-white/[0.08] bg-[#101319] py-2.5 pl-10 pr-4 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-emerald-400/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
           />
         </div>
 
@@ -394,7 +398,7 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
                             }))
                           }
                           placeholder="Add private note"
-                          className="w-44 rounded-lg border border-white/[0.08] bg-[#090b0f] px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-600 focus:border-white/25 focus:outline-none"
+                          className="w-44 rounded-lg border border-white/[0.08] bg-[#090b0f] px-2.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 sm:py-1.5"
                         />
                         {!isOptimistic && noteValue !== (item.note ?? '') && (
                           <button
@@ -402,7 +406,7 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
                             onClick={() =>
                               noteMutation.mutate({ symbolId: item.symbolId, note: noteValue })
                             }
-                            className="cursor-pointer rounded-lg border border-white/[0.1] bg-[#161a22] px-2.5 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.08]"
+                            className="min-h-[44px] cursor-pointer rounded-lg border border-white/[0.1] bg-[#161a22] px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-emerald-400 sm:min-h-0 sm:px-2.5 sm:py-1.5"
                           >
                             {en.watchlist.saveNote}
                           </button>
@@ -414,7 +418,7 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
                         type="button"
                         disabled={isOptimistic || unfollowMutation.isPending}
                         onClick={() => unfollowMutation.mutate(item.symbolId)}
-                        className="cursor-pointer rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="min-h-[44px] cursor-pointer rounded-lg border border-white/[0.08] px-3.5 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300 focus-visible:outline-2 focus-visible:outline-emerald-400 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:px-3 sm:py-1.5"
                       >
                         {en.watchlist.unfollow}
                       </button>

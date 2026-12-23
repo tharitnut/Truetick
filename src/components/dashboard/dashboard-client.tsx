@@ -150,7 +150,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                 <button
                   type="button"
                   onClick={() => void handleDeleteAlert(alert.id)}
-                  className="cursor-pointer rounded-md border border-amber-500/30 px-2.5 py-1 text-xs text-amber-200 transition-colors hover:bg-amber-500/20"
+                  className="min-h-[44px] cursor-pointer rounded-md border border-amber-500/30 px-3 py-1.5 text-xs text-amber-200 transition-colors hover:bg-amber-500/20 focus-visible:outline-2 focus-visible:outline-amber-400 sm:min-h-0 sm:px-2.5 sm:py-1"
                 >
                   Dismiss
                 </button>
@@ -222,7 +222,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                                   {item.quote.currency}
                                 </span>
                               </div>
-                              <div className="font-sans text-[11px] text-slate-500">
+                              <div className="font-sans text-xs text-slate-400">
                                 {formatLocalDateTime(item.quote.asOf)} · {item.quote.source}
                               </div>
                             </div>
@@ -276,7 +276,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                     aria-label="Alert symbol"
                     value={symbolId}
                     onChange={(e) => setSymbolId(e.target.value)}
-                    className="rounded-lg border border-white/[0.08] bg-[#090b0f] px-2.5 py-2 text-xs text-slate-100 focus:border-white/25 focus:outline-none"
+                    className="rounded-lg border border-white/[0.08] bg-[#090b0f] px-2.5 py-2 text-xs text-slate-100 focus:border-emerald-400/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
                   >
                     {data.movers.map((m) => (
                       <option key={m.symbolId} value={String(m.symbolId)}>
@@ -289,7 +289,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                     aria-label="Alert condition"
                     value={condition}
                     onChange={(e) => setCondition(e.target.value as 'above' | 'below')}
-                    className="rounded-lg border border-white/[0.08] bg-[#090b0f] px-2.5 py-2 text-xs text-slate-100 focus:border-white/25 focus:outline-none"
+                    className="rounded-lg border border-white/[0.08] bg-[#090b0f] px-2.5 py-2 text-xs text-slate-100 focus:border-emerald-400/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
                   >
                     <option value="above">Above</option>
                     <option value="below">Below</option>
@@ -302,7 +302,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                     placeholder="Price USD"
                     value={threshold}
                     onChange={(e) => setThreshold(e.target.value)}
-                    className="rounded-lg border border-white/[0.08] bg-[#090b0f] px-2.5 py-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-white/25 focus:outline-none"
+                    className="rounded-lg border border-white/[0.08] bg-[#090b0f] px-2.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
                   />
                 </div>
 
@@ -341,7 +341,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                     <button
                       type="button"
                       onClick={() => void handleDeleteAlert(alert.id)}
-                      className="cursor-pointer text-slate-500 transition-colors hover:text-rose-300"
+                      className="min-h-[44px] cursor-pointer px-2 text-slate-400 transition-colors hover:text-rose-300 focus-visible:outline-2 focus-visible:outline-emerald-400 sm:min-h-0 sm:px-0"
                     >
                       Delete
                     </button>
