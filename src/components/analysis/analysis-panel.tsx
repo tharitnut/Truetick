@@ -156,7 +156,7 @@ export function AnalysisPanel({
       <section className="rounded-xl border border-white/[0.08] bg-[#101319] p-5 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm font-medium text-slate-100">Rule-based technical summary</h3>
-          <span className="font-mono text-xs text-slate-500 tabular-nums">
+          <span className="font-mono text-xs text-slate-400 tabular-nums">
             {indicators.seriesLength} trading days · source {source}
             {indicators.asOf ? ` · as of ${indicators.asOf}` : ''}
           </span>
@@ -164,7 +164,7 @@ export function AnalysisPanel({
         <ul className="space-y-1.5 text-sm text-slate-300">
           {signals.map((sig) => (
             <li key={sig.ruleId} className="flex items-baseline gap-2">
-              <span aria-hidden="true" className="text-slate-500">
+              <span aria-hidden="true" className="text-slate-400">
                 ·
               </span>
               <span>{sig.text}</span>
@@ -184,7 +184,7 @@ export function AnalysisPanel({
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-xs font-medium text-slate-400">{card.label}</span>
               {card.asOf && (
-                <span className="font-mono text-[11px] text-slate-500">as of {card.asOf}</span>
+                <span className="font-mono text-[11px] text-slate-400">as of {card.asOf}</span>
               )}
             </div>
 
@@ -196,7 +196,7 @@ export function AnalysisPanel({
               <div className="text-sm font-medium text-slate-400">
                 Not enough data
                 {card.reason && (
-                  <span className="block text-xs font-normal text-slate-500">{card.reason}</span>
+                  <span className="block text-xs font-normal text-slate-400">{card.reason}</span>
                 )}
               </div>
             )}
@@ -214,7 +214,7 @@ export function AnalysisPanel({
               <h3 className="text-sm font-medium text-slate-100">
                 AI-generated commentary (not investment advice)
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 Uses only computed indicator numbers and stored headlines
               </p>
             </div>

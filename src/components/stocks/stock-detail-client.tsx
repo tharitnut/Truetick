@@ -170,7 +170,7 @@ export function StockDetailClient({ initialData }: { initialData: StockDetailPay
             <h1 className="font-mono text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">
               {symbol.ticker}
             </h1>
-            <span className="font-mono text-xs text-slate-500">
+            <span className="font-mono text-xs text-slate-400">
               {symbol.market} · {symbol.exchange} · {symbol.currency}
             </span>
           </div>
@@ -198,7 +198,7 @@ export function StockDetailClient({ initialData }: { initialData: StockDetailPay
             <div className="flex flex-wrap items-center gap-4">
               <span className="font-mono text-3xl font-semibold tracking-tight text-slate-100 tabular-nums sm:text-4xl">
                 {formatFixed(quote.price, 2)}{' '}
-                <span className="text-base font-normal text-slate-500">{quote.currency}</span>
+                <span className="text-base font-normal text-slate-400">{quote.currency}</span>
               </span>
               <span
                 className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 font-mono text-sm font-medium tabular-nums ${changePillClass}`}

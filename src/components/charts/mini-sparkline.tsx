@@ -10,7 +10,7 @@ export function MiniSparkline({
   positive: boolean;
 }) {
   if (points.length < 2) {
-    return <span className="text-xs text-slate-500">—</span>;
+    return <span className="text-xs text-slate-400">—</span>;
   }
 
   const width = 96;

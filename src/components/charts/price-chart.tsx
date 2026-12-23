@@ -99,7 +99,7 @@ export function PriceChart({ ticker, currency, candles, adjusted }: PriceChartPr
 
       <figcaption className="flex flex-col gap-1 border-t border-white/[0.06] pt-3 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
         <span>{periodSummary}</span>
-        <span className="shrink-0 text-slate-500">
+        <span className="shrink-0 text-slate-400">
           {adjusted ? 'Split-adjusted daily close' : 'Unadjusted daily close'} · {last.source}
         </span>
       </figcaption>

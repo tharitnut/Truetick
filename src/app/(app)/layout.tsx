@@ -14,7 +14,7 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#101319] px-4 py-2.5 text-xs text-slate-400">
         <span>
           Signed in as <strong className="font-medium text-slate-200">{session.user.name}</strong>{' '}
-          <span className="text-slate-500">({session.user.email})</span>
+          <span className="text-slate-400">({session.user.email})</span>
         </span>
         <SignOutButton />
       </div>

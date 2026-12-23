@@ -92,7 +92,7 @@ export function NewsList({
                   </span>
                   <span className="font-medium text-slate-300">{item.sourceName}</span>
                   <span className="text-slate-600">·</span>
-                  <time dateTime={item.publishedAt} className="text-slate-500">
+                  <time dateTime={item.publishedAt} className="text-slate-400">
                     {formatLocalDateTime(item.publishedAt)}
                   </time>
                   {showSymbolChips &&
@@ -122,7 +122,7 @@ export function NewsList({
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.5"
-                        className="h-3.5 w-3.5 shrink-0 text-slate-500 transition-colors group-hover:text-emerald-400"
+                        className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-colors group-hover:text-emerald-400"
                       >
                         <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
                         <polyline points="15 3 21 3 21 9" />

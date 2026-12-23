@@ -119,7 +119,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
             </span>
           )}
           {data.marketStatus.session !== 'open' && data.marketStatus.nextOpenIso && (
-            <span className="text-slate-500" suppressHydrationWarning>
+            <span className="text-slate-400" suppressHydrationWarning>
               · opens {formatLocalDateTime(data.marketStatus.nextOpenIso)}
             </span>
           )}
@@ -214,14 +214,14 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                           >
                             {item.ticker}
                           </Link>
-                          <div className="text-xs text-slate-500">{item.name}</div>
+                          <div className="text-xs text-slate-400">{item.name}</div>
                         </td>
                         <td className="px-4 py-3 font-mono tabular-nums text-slate-100">
                           {item.quote ? (
                             <div className="space-y-0.5">
                               <div>
                                 {formatFixed(item.quote.price, 2)}{' '}
-                                <span className="text-xs text-slate-500">
+                                <span className="text-xs text-slate-400">
                                   {item.quote.currency}
                                 </span>
                               </div>
@@ -230,7 +230,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                               </div>
                             </div>
                           ) : (
-                            <span className="text-xs text-slate-500">Unavailable</span>
+                            <span className="text-xs text-slate-400">Unavailable</span>
                           )}
                         </td>
                         <td className="px-4 py-3 font-mono text-xs tabular-nums">
@@ -266,7 +266,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
         <section className="space-y-3 lg:col-span-5">
           <div className="flex items-baseline justify-between">
             <h2 className="text-base font-medium text-slate-100">Price alerts</h2>
-            <span className="font-mono text-xs text-slate-500 tabular-nums">
+            <span className="font-mono text-xs text-slate-400 tabular-nums">
               {activeAlerts.length} / 20 active
             </span>
           </div>

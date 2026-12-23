@@ -211,7 +211,7 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
           <span aria-live="polite" className="text-slate-400">
             {watchlistQuery.isFetching ? 'Updating…' : 'Auto 60s'}
           </span>
-          <span className="text-slate-500">·</span>
+          <span className="text-slate-400">·</span>
           <span>{items.length} / 50 symbols</span>
         </div>
       </div>
@@ -227,7 +227,7 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
             fill="none"
             stroke="currentColor"
             strokeWidth="1.5"
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
           >
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
@@ -264,7 +264,7 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
                           {result.ticker}
                         </span>
                         <span className="text-xs text-slate-400">{result.name}</span>
-                        <span className="font-mono text-[11px] text-slate-500">
+                        <span className="font-mono text-[11px] text-slate-400">
                           {result.market} · {result.exchange}
                         </span>
                       </div>
@@ -360,21 +360,21 @@ export function WatchlistClient({ initialItems }: { initialItems: WatchlistEntry
                         <div className="space-y-1.5">
                           <div className="font-mono text-sm font-semibold text-slate-100 tabular-nums">
                             {formatFixed(item.quote.price, 2)}{' '}
-                            <span className="text-xs font-normal text-slate-500">
+                            <span className="text-xs font-normal text-slate-400">
                               {item.quote.currency}
                             </span>
                           </div>
                           <div>{renderChangeBadge(item.quote.change, item.quote.changePct)}</div>
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-500">{en.watchlist.noQuote}</span>
+                        <span className="text-xs text-slate-400">{en.watchlist.noQuote}</span>
                       )}
                     </td>
                     <td className="px-4 py-4 text-xs text-slate-400">
                       {item.quote ? (
                         <div className="space-y-0.5">
                           <div className="text-slate-300">{formatLocalAsOf(item.quote.asOf)}</div>
-                          <div className="text-slate-500">
+                          <div className="text-slate-400">
                             {item.quote.source} ·{' '}
                             {formatDelayLabel(item.quote.delayMinutes, item.quote.session)}
                           </div>
