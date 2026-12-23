@@ -82,6 +82,7 @@ export async function createAlertForUser(
     throw new AlertError('Symbol not found', 404);
   }
 
+  // shortcut: neon-http is stateless without interactive transactions; double-click races are mitigated by client disabled state
   const [activeCount] = await db
     .select({ value: count() })
     .from(schema.alerts)

@@ -1,4 +1,4 @@
-import { and, count, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb, schema } from '@/server/db/client';
 import { getProviders } from '@/server/providers/registry';
@@ -71,32 +71,65 @@ export async function listWatchlist(userId: string): Promise<WatchlistEntry[]> {
     .where(eq(schema.watchlistItems.userId, userId))
     .orderBy(desc(schema.watchlistItems.addedAt));
 
-  return Promise.all(
-    rows.map(async (row) => {
-      let quote: QuoteResult | null = null;
-      try {
-        quote = await getQuoteForSymbol({
-          id: row.symbolId,
+  if (rows.length === 0) {
+    return [];
+  }
+
+  // Batch-load cached quotes in a single query to avoid N+1 DB round-trips
+  const cachedRows = await db
+    .select()
+    .from(schema.quotes)
+    .where(
+      inArray(
+        schema.quotes.symbolId,
+        rows.map((r) => r.symbolId)
+      )
+    );
+  const cachedBySymbolId = new Map(cachedRows.map((q) => [q.symbolId, q]));
+
+  // Process in small batches of 4 so stale/missing quotes do not burst provider limits
+  const entries: WatchlistEntry[] = [];
+  const BATCH_SIZE = 4;
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+    const chunk = rows.slice(i, i + BATCH_SIZE);
+    const chunkEntries = await Promise.all(
+      chunk.map(async (row) => {
+        let quote: QuoteResult | null = null;
+        try {
+          quote = await getQuoteForSymbol(
+            {
+              id: row.symbolId,
+              market: row.market,
+              ticker: row.ticker,
+            },
+            { prefetchedQuote: cachedBySymbolId.get(row.symbolId) ?? null }
+          );
+        } catch (err) {
+          console.error('[watchlist] failed to load quote', {
+            market: row.market,
+            ticker: row.ticker,
+            error: err instanceof Error ? err.message : String(err),
+          });
+          quote = null;
+        }
+
+        return {
+          symbolId: row.symbolId,
           market: row.market,
           ticker: row.ticker,
-        });
-      } catch {
-        quote = null;
-      }
+          name: row.name,
+          exchange: row.exchange,
+          currency: row.currency,
+          note: row.note,
+          addedAt: row.addedAt.toISOString(),
+          quote,
+        };
+      })
+    );
+    entries.push(...chunkEntries);
+  }
 
-      return {
-        symbolId: row.symbolId,
-        market: row.market,
-        ticker: row.ticker,
-        name: row.name,
-        exchange: row.exchange,
-        currency: row.currency,
-        note: row.note,
-        addedAt: row.addedAt.toISOString(),
-        quote,
-      };
-    })
-  );
+  return entries;
 }
 
 export async function followSymbol(
@@ -178,6 +211,7 @@ export async function followSymbol(
   }
 
   // 3. Enforce per-user limit (max 50 symbols)
+  // shortcut: neon-http is stateless without interactive transactions; double-click races are mitigated by client disabled state
   const [countRow] = await db
     .select({ value: count() })
     .from(schema.watchlistItems)

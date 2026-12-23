@@ -34,17 +34,26 @@ export function isQuoteCacheFresh(
 
 export async function getQuoteForSymbol(
   symbol: { id: number; market: Market; ticker: string },
-  options: { forceRefresh?: boolean } = {}
+  options: {
+    forceRefresh?: boolean;
+    prefetchedQuote?: typeof schema.quotes.$inferSelect | null;
+  } = {}
 ): Promise<QuoteResult> {
   const db = getDb();
   const useMock = isMockProvidersEnabled();
   const currentSession = getMarketSession(symbol.market);
 
-  const [cached] = await db
-    .select()
-    .from(schema.quotes)
-    .where(eq(schema.quotes.symbolId, symbol.id))
-    .limit(1);
+  let cached: typeof schema.quotes.$inferSelect | undefined;
+  if (options.prefetchedQuote !== undefined) {
+    cached = options.prefetchedQuote ?? undefined;
+  } else {
+    const [row] = await db
+      .select()
+      .from(schema.quotes)
+      .where(eq(schema.quotes.symbolId, symbol.id))
+      .limit(1);
+    cached = row;
+  }
 
   const cachedMatchesMode =
     cached && (useMock ? cached.source === 'mock-provider' : cached.source !== 'mock-provider');

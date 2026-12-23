@@ -60,6 +60,7 @@ const BUCKET_CONFIGS: Record<string, TokenBucketConfig> = {
   mock: { capacity: 1000, refillPerMs: 1000 },
 };
 
+// shortcut: per-process in-memory maps; on serverless, DB quote/candle caching absorbs repeat requests across instances
 const buckets = new Map<string, TokenBucket>();
 const inFlight = new Map<string, Promise<unknown>>();
 

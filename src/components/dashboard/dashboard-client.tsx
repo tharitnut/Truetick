@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { MiniSparkline } from '@/components/charts/mini-sparkline';
 import { NewsList } from '@/components/news/news-list';
 import { formatFixed } from '@/lib/format';
@@ -28,15 +28,18 @@ export function DashboardClient({ data }: { data: DashboardData }) {
   const [threshold, setThreshold] = useState('');
   const [alertError, setAlertError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [isRefreshing, startRefreshTransition] = useTransition();
 
   useEffect(() => {
     const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        router.refresh();
+      if (document.visibilityState === 'visible' && !isRefreshing) {
+        startRefreshTransition(() => {
+          router.refresh();
+        });
       }
     }, 60_000);
     return () => clearInterval(timer);
-  }, [router]);
+  }, [isRefreshing, router]);
 
   const triggeredAlerts = data.alerts.filter((a) => a.triggeredAt !== null);
   const activeAlerts = data.alerts.filter((a) => a.active);
